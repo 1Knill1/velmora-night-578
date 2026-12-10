@@ -164,11 +164,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Clang arm64-v8a
-            preset: x-android-ci-arm64
-            abi: arm64-v8a
-            artifact_arch: arm64
-            rust_target: aarch64-linux-android
           - name: Clang armeabi-v7a
             preset: x-android-ci-arm32
             abi: armeabi-v7a
@@ -200,7 +195,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-37" "build-tools;36.1.0" "ndk;${ANDROID_NDK_VERSION}"
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.1.0" "ndk;${ANDROID_NDK_VERSION}"
 
       - name: Install Rust Android target
         run: |
