@@ -51,23 +51,19 @@ jobs:
 
           p = Path("extern/aurora/cmake/AuroraDawnProvider.cmake")
           s = p.read_text()
-          start = s.index("  elseif (ANDROID)")
-          end = s.index("  else ()", start)
-          block = s[start:end]
 
-          old = '    set(DAWN_ENABLE_VULKAN ON CACHE INTERNAL "")'
-          new = '''    if (ANDROID_ABI STREQUAL "armeabi-v7a")
-              set(DAWN_ENABLE_VULKAN OFF CACHE INTERNAL "")
-            else ()
-              set(DAWN_ENABLE_VULKAN ON CACHE INTERNAL "")
-            endif ()'''
+          needle = "    FetchContent_MakeAvailable(dawn)"
+          replacement = """    if (ANDROID AND ANDROID_ABI STREQUAL "armeabi-v7a")
+                set(DAWN_ENABLE_VULKAN OFF CACHE BOOL "Disable Vulkan on Android ARM32" FORCE)
+                endif ()
 
-          if old not in block:
-              raise SystemExit("Vulkan Android não encontrado")
+                FetchContent_MakeAvailable(dawn)"""
 
-          s = s[:start] + block.replace(old, new, 1) + s[end:]
-          p.write_text(s)
-          print("Vulkan desativado somente no Android ARM32.")
+          if s.count(needle) != 1:
+              raise SystemExit("Não foi possível localizar a chamada única do Dawn.")
+
+          p.write_text(s.replace(needle, replacement, 1))
+          print("DAWN_ENABLE_VULKAN desativado antes do FetchContent.")
           PYCODE
 
       - name: Install dependencies
