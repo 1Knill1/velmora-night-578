@@ -407,6 +407,17 @@
       }
     },
     {
+      "name": "android-arm32",
+      "displayName": "Android (armeabi-v7a)",
+      "inherits": [
+        "android-base"
+      ],
+      "cacheVariables": {
+        "ANDROID_ABI": "armeabi-v7a",
+        "ANDROID_PLATFORM": "android-26"
+      }
+    },
+    {
       "name": "android-x86_64",
       "displayName": "Android (x86_64)",
       "inherits": [
@@ -439,6 +450,18 @@
       "cacheVariables": {
         "ANDROID_ABI": "arm64-v8a",
         "Rust_CARGO_TARGET": "aarch64-linux-android"
+      }
+    },
+    {
+      "name": "x-android-ci-arm32",
+      "binaryDir": "${sourceDir}/build/android-arm32",
+      "inherits": [
+        "x-android-ci"
+      ],
+      "cacheVariables": {
+        "ANDROID_ABI": "armeabi-v7a",
+        "ANDROID_PLATFORM": "android-26",
+        "Rust_CARGO_TARGET": "armv7-linux-androideabi"
       }
     },
     {
@@ -647,6 +670,15 @@
       ]
     },
     {
+      "name": "android-arm32",
+      "configurePreset": "android-arm32",
+      "description": "Android armeabi-v7a build",
+      "displayName": "Android armeabi-v7a",
+      "targets": [
+        "dusklight"
+      ]
+    },
+    {
       "name": "android-x86_64",
       "configurePreset": "android-x86_64",
       "description": "Android x86_64 release build with debug info",
@@ -660,6 +692,15 @@
       "configurePreset": "x-android-ci-arm64",
       "description": "(Internal) Android CI arm64-v8a",
       "displayName": "(Internal) Android CI arm64-v8a",
+      "targets": [
+        "dusklight"
+      ]
+    },
+    {
+      "name": "x-android-ci-arm32",
+      "configurePreset": "x-android-ci-arm32",
+      "description": "(Internal) Android CI armeabi-v7a",
+      "displayName": "(Internal) Android CI armeabi-v7a",
       "targets": [
         "dusklight"
       ]
