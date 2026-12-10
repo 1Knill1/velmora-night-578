@@ -97,7 +97,9 @@ option(DUSK_ENABLE_OPUS "Enable loading Opus audio files for mods" OFF)
 
 set(DUSK_HAS_FUNCHOOK OFF)
 if (DUSK_ENABLE_CODE_MODS AND (NOT APPLE OR CMAKE_SYSTEM_NAME STREQUAL "Darwin"))
-    set(DUSK_HAS_FUNCHOOK ON)
+    if (NOT (ANDROID AND ANDROID_ABI STREQUAL "armeabi-v7a"))
+        set(DUSK_HAS_FUNCHOOK ON)
+    endif ()
 endif ()
 set(DUSK_HAS_FUNCHOOK ${DUSK_HAS_FUNCHOOK} CACHE INTERNAL "Enable funchook" FORCE)
 
