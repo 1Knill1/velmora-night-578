@@ -442,7 +442,9 @@ if (DUSK_ENABLE_CODE_MODS)
             target_link_options(dusklight PRIVATE /FUNCTIONPADMIN /OPT:NOICF)
         endif ()
     elseif (CMAKE_CXX_COMPILER_ID MATCHES "^(AppleClang|Clang|GNU)$")
-        if ((CMAKE_OSX_ARCHITECTURES MATCHES "^(arm64|aarch64)$") OR
+        if (ANDROID AND ANDROID_ABI STREQUAL "armeabi-v7a")
+            # Patchable function entry is unsupported by Android ARM32 Clang.
+        elseif ((CMAKE_OSX_ARCHITECTURES MATCHES "^(arm64|aarch64)$") OR
                 (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm64|aarch64)$"))
             set(DUSK_PATCHABLE_ENTRY_FLAG $<$<COMPILE_LANGUAGE:C,CXX>:-fpatchable-function-entry=2,1>)
         else ()
