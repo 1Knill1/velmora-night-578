@@ -17,7 +17,7 @@ if (androidBuildDir == null) {
 ext.borealisAndroid = [
     borealisDir: borealisDir,
     propertiesFile: new File(duskRepoDir, "build/${androidBuildDir}/borealis-android.properties"),
-    compileSdk: 36,
+    compileSdk: 37,
     namespace: 'dev.twilitrealm.dusk',
     applicationId: 'dev.twilitrealm.dusk',
     abis: [androidAbi],

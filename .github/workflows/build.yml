@@ -186,7 +186,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get -y install ninja-build
+          sudo apt-get -y install ninja-build protobuf-compiler
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -200,7 +200,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.1.0" "ndk;${ANDROID_NDK_VERSION}"
+        run: sdkmanager "platforms;android-37" "build-tools;36.1.0" "ndk;${ANDROID_NDK_VERSION}"
 
       - name: Install Rust Android target
         run: |
@@ -211,7 +211,7 @@ jobs:
         uses: mozilla-actions/sccache-action@v0.0.10
 
       - name: Configure CMake
-        run: cmake --preset ${{matrix.preset}}
+        run: cmake --preset ${{matrix.preset}} -DPROTOC_EXECUTABLE=/usr/bin/protoc
 
       - name: Build native library
         run: cmake --build --preset ${{matrix.preset}} --target dusklight
