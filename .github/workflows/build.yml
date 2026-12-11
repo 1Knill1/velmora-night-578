@@ -59,7 +59,7 @@ jobs:
           if (ANDROID AND ANDROID_ABI STREQUAL "armeabi-v7a")
               set(_dawn_gl_file "${dawn_SOURCE_DIR}/src/dawn/native/opengl/PhysicalDeviceGL.cpp")
               file(READ "${_dawn_gl_file}" _dawn_gl_source)
-              file(STRINGS "${_dawn_gl_file}" _dawn_gl_matches REGEX "GL_EXT_color_buffer_float|isFloat32Renderable|DAWN_ASSERT")
+              file(STRINGS "${_dawn_gl_file}" _dawn_gl_matches REGEX "GL_EXT_color_buffer_float|isFloat32Renderable|DAWN_ASSERT|DAWN_INVALID_IF")
               message(STATUS "DAWN_SOURCE_DIAGNOSTIC_BEGIN")
               foreach (_line IN LISTS _dawn_gl_matches)
                   message(STATUS "DAWN_SOURCE: ${_line}")
