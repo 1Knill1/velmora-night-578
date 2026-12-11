@@ -77,7 +77,7 @@ jobs:
               string(FIND "${_dawn_gl_source}" "bool isFloat32Renderable = gl.GetVersion()" _fallback_pos)
 
               if (NOT _error_pos EQUAL -1 OR NOT _assert_pos EQUAL -1 OR _fallback_pos EQUAL -1)
-                  message(FATAL_ERROR "Dawn GLES 3.1 fallback patch failed")
+                  message(FATAL_ERROR "Dawn GLES 3.1 fallback patch failed: error_pos=${_error_pos}, assert_pos=${_assert_pos}, fallback_pos=${_fallback_pos}")
               endif ()
 
               file(WRITE "${_dawn_gl_file}" "${_dawn_gl_source}")
