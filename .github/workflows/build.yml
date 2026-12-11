@@ -66,17 +66,17 @@ jobs:
               endforeach ()
               message(STATUS "DAWN_SOURCE_DIAGNOSTIC_END")
 
-              set(_old_check [=[            DAWN_INVALID_IF(!mFunctions.IsAtLeastGLES(3, 2) &&
-                                  !mFunctions.IsGLExtensionSupported("GL_EXT_color_buffer_float"),
-                              "GL_EXT_color_buffer_float is required for OpenGL ES 3.1.");
-          ]=])
-              string(REPLACE "${_old_check}" "" _dawn_gl_source "${_dawn_gl_source}")
+              string(REGEX REPLACE
+                  "DAWN_INVALID_IF\\([^;]*GL_EXT_color_buffer_float is required for OpenGL ES 3\\.1\\.\\);"
+                  ""
+                  _dawn_gl_source
+                  "${_dawn_gl_source}")
 
-              set(_old_assert [=[    DAWN_ASSERT(gl.GetVersion().IsDesktop() || gl.IsAtLeastGLES(3, 2) ||
-                      gl.IsGLExtensionSupported("GL_EXT_color_buffer_float"));
-              bool isFloat32Renderable = true;]=])
-              set(_new_float [=[    bool isFloat32Renderable = gl.GetVersion().IsDesktop() || gl.IsAtLeastGLES(3, 2) || gl.IsGLExtensionSupported("GL_EXT_color_buffer_float");]=])
-              string(REPLACE "${_old_assert}" "${_new_float}" _dawn_gl_source "${_dawn_gl_source}")
+              string(REGEX REPLACE
+                  "DAWN_ASSERT\\(gl\\.GetVersion\\(\\)\\.IsDesktop\\(\\) \\|\\| gl\\.IsAtLeastGLES\\(3, 2\\) \\|\\|[ \t\r\n]*gl\\.IsGLExtensionSupported\\(\"GL_EXT_color_buffer_float\"\\)\\);[ \t\r\n]*bool isFloat32Renderable = true;"
+                  "bool isFloat32Renderable = gl.GetVersion().IsDesktop() || gl.IsAtLeastGLES(3, 2) || gl.IsGLExtensionSupported(\"GL_EXT_color_buffer_float\");"
+                  _dawn_gl_source
+                  "${_dawn_gl_source}")
 
               string(FIND "${_dawn_gl_source}" "GL_EXT_color_buffer_float is required for OpenGL ES 3.1" _error_pos)
               string(FIND "${_dawn_gl_source}" "DAWN_ASSERT(gl.GetVersion().IsDesktop()" _assert_pos)
