@@ -14,6 +14,18 @@ import java.io.OutputStream;
 
 public class DuskActivity extends BorealisActivity {
     private static final String TAG = "DuskActivity";
+
+    public String getDusklightLogDirectory() {
+        File dir = getExternalFilesDir("logs");
+        if (dir == null) {
+            return null;
+        }
+        if (!dir.exists() && !dir.mkdirs()) {
+            return null;
+        }
+        return dir.getAbsolutePath();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         extractBundledMods();
