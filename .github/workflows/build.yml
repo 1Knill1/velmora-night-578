@@ -66,6 +66,17 @@ jobs:
           print("DAWN_ENABLE_VULKAN desativado antes do FetchContent.")
           PYCODE
 
+      - name: Fix Aurora ARM32 size narrowing
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          p = Path("extern/aurora/lib/gfx/texture_replacement.cpp")
+          s = p.read_text()
+          s = s.replace("ByteBuffer data{size};", "ByteBuffer data{static_cast<size_t>(size)};")
+          s = s.replace("ByteBuffer blob{n};", "ByteBuffer blob{static_cast<size_t>(n)};")
+          p.write_text(s)
+          PYCODE
+
       - name: Install dependencies
         run: |
           sudo apt-get update
