@@ -540,11 +540,19 @@ static void* fallback_alloc(size_t size, size_t align, bool log=true) {
     assert((align & (align - 1)) == 0 && "Alignment must be a power of two");
 
 #if _WIN32
-    // aligned_alloc() is not available on Windows.
-    // NOTE: We always use _aligned_malloc(), even for allocs <= max_align_t,
-    // because otherwise we can't tell in operator delete() whether a pointer needs to be freed with
-    // _aligned_free() or regular free().
+    // Windows requires the matching _aligned_free().
     return _aligned_malloc(size, align);
+#elif defined(__ANDROID__)
+    // Android API 26 does not expose aligned_alloc(). posix_memalign()
+    // is available and its allocations can be released with free().
+    void* ptr = nullptr;
+    if (align < sizeof(void*)) {
+        align = sizeof(void*);
+    }
+    if (posix_memalign(&ptr, align, size) != 0) {
+        return nullptr;
+    }
+    return ptr;
 #else
     // aligned_alloc() requires size be a multiple of align. So ensure it is.
     size = ALIGN_NEXT(size, align);
