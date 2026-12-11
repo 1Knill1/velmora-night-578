@@ -49,13 +49,15 @@ function(setup_android_exports target)
             VERBATIM)
     target_link_options(${target} PRIVATE "-Wl,--version-script=${_vscript}")
 
-    string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _arch)
-    set(_stub "${CMAKE_BINARY_DIR}/stub-android-${_arch}.so")
-    add_custom_command(TARGET ${target} POST_BUILD
-            COMMAND "${SYMGEN_EXE}" stub -f elf "$<TARGET_FILE:${target}>" -o "${_stub}"
-            --soname "$<TARGET_FILE_NAME:${target}>" --arch "${_arch}"
-            BYPRODUCTS "${_stub}"
-            COMMENT "Generating dusklight link stub"
-            VERBATIM)
-    install(FILES "${_stub}" DESTINATION sdk)
+    if (NOT (ANDROID AND ANDROID_ABI STREQUAL "armeabi-v7a"))
+        string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _arch)
+        set(_stub "${CMAKE_BINARY_DIR}/stub-android-${_arch}.so")
+        add_custom_command(TARGET ${target} POST_BUILD
+                COMMAND "${SYMGEN_EXE}" stub -f elf "$<TARGET_FILE:${target}>" -o "${_stub}"
+                --soname "$<TARGET_FILE_NAME:${target}>" --arch "${_arch}"
+                BYPRODUCTS "${_stub}"
+                COMMENT "Generating dusklight link stub"
+                VERBATIM)
+        install(FILES "${_stub}" DESTINATION sdk)
+    endif ()
 endfunction()

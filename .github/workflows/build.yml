@@ -105,13 +105,10 @@ jobs:
         uses: mozilla-actions/sccache-action@v0.0.10
 
       - name: Configure CMake
-        run: cmake --preset ${{matrix.preset}} -DPROTOC_EXECUTABLE=/usr/bin/protoc
+        run: cmake --preset ${{matrix.preset}} -DPROTOC_EXECUTABLE=/usr/bin/protoc -DDUSK_ENABLE_CODE_MODS=OFF
 
       - name: Build native library
         run: cmake --build --preset ${{matrix.preset}} --target dusklight
-
-      - name: Build bundled mods
-        run: cmake --build --preset ${{matrix.preset}} --target dusklight_mods
 
       - name: Build APK
         working-directory: platforms/android
@@ -119,8 +116,7 @@ jobs:
 
       - name: Stage artifacts
         run: |
-          mkdir -p upload/sdk
-          cp build/*/stub-android-*.so upload/sdk/
+          mkdir -p upload
           cp platforms/android/app/build/outputs/apk/release/app-${{matrix.abi}}-release-unsigned.apk upload/
 
       - name: Upload artifacts
