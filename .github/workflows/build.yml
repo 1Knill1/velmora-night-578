@@ -117,7 +117,7 @@ jobs:
       - name: Stage artifacts
         run: |
           mkdir -p upload
-          cp platforms/android/app/build/outputs/apk/release/app-${{matrix.abi}}-release-unsigned.apk upload/
+          cp platforms/android/app/build/outputs/apk/release/app-${{matrix.abi}}-release.apk upload/
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7

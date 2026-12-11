@@ -38,6 +38,15 @@ ext.borealisAndroid = [
 
 apply from: new File(borealisDir, 'platforms/android/gradle/borealis-application.gradle')
 
+// Sign the test release APK with Gradle's generated debug keystore.
+android {
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+        }
+    }
+}
+
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 }
