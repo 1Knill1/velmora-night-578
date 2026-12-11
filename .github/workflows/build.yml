@@ -44,28 +44,52 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      - name: Disable Dawn Vulkan on Android ARM32
+      - name: Disable Dawn Vulkan and enable GLES 3.1 fallback on Android ARM32
         run: |
           python3 - <<'PYCODE'
           from pathlib import Path
 
           p = Path("extern/aurora/cmake/AuroraDawnProvider.cmake")
           s = p.read_text()
-
           needle = "    FetchContent_MakeAvailable(dawn)"
           replacement = """    if (ANDROID AND ANDROID_ABI STREQUAL "armeabi-v7a")
-                set(DAWN_ENABLE_VULKAN OFF CACHE BOOL "Disable Vulkan on Android ARM32" FORCE)
-                endif ()
+              set(DAWN_ENABLE_VULKAN OFF CACHE BOOL "Disable Vulkan on Android ARM32" FORCE)
+          endif ()
+          FetchContent_MakeAvailable(dawn)
+          if (ANDROID AND ANDROID_ABI STREQUAL "armeabi-v7a")
+              set(_dawn_gl_file "${dawn_SOURCE_DIR}/src/dawn/native/opengl/PhysicalDeviceGL.cpp")
+              file(READ "${_dawn_gl_file}" _dawn_gl_source)
 
-                FetchContent_MakeAvailable(dawn)"""
+              set(_old_check [=[            DAWN_INVALID_IF(!mFunctions.IsAtLeastGLES(3, 2) &&
+                                  !mFunctions.IsGLExtensionSupported("GL_EXT_color_buffer_float"),
+                              "GL_EXT_color_buffer_float is required for OpenGL ES 3.1.");
+          ]=])
+              string(REPLACE "${_old_check}" "" _dawn_gl_source "${_dawn_gl_source}")
+
+              set(_old_assert [=[    DAWN_ASSERT(gl.GetVersion().IsDesktop() || gl.IsAtLeastGLES(3, 2) ||
+                      gl.IsGLExtensionSupported("GL_EXT_color_buffer_float"));
+              bool isFloat32Renderable = true;]=])
+              set(_new_float [=[    bool isFloat32Renderable = gl.GetVersion().IsDesktop() || gl.IsAtLeastGLES(3, 2) || gl.IsGLExtensionSupported("GL_EXT_color_buffer_float");]=])
+              string(REPLACE "${_old_assert}" "${_new_float}" _dawn_gl_source "${_dawn_gl_source}")
+
+              string(FIND "${_dawn_gl_source}" "GL_EXT_color_buffer_float is required for OpenGL ES 3.1" _error_pos)
+              string(FIND "${_dawn_gl_source}" "DAWN_ASSERT(gl.GetVersion().IsDesktop()" _assert_pos)
+              string(FIND "${_dawn_gl_source}" "bool isFloat32Renderable = gl.GetVersion()" _fallback_pos)
+
+              if (NOT _error_pos EQUAL -1 OR NOT _assert_pos EQUAL -1 OR _fallback_pos EQUAL -1)
+                  message(FATAL_ERROR "Dawn GLES 3.1 fallback patch failed")
+              endif ()
+
+              file(WRITE "${_dawn_gl_file}" "${_dawn_gl_source}")
+          endif ()
+          """
 
           if s.count(needle) != 1:
               raise SystemExit("Não foi possível localizar a chamada única do Dawn.")
 
           p.write_text(s.replace(needle, replacement, 1))
-          print("DAWN_ENABLE_VULKAN desativado antes do FetchContent.")
+          print("Dawn ARM32: Vulkan desativado e fallback GLES preparado.")
           PYCODE
-
       - name: Fix Aurora ARM32 size narrowing
         run: |
           python3 - <<'PYCODE'
