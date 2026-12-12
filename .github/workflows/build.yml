@@ -80,17 +80,23 @@ jobs:
               set(_dawn_gl_source "${_prefix}${_suffix}")
 
               set(_assert_start "DAWN_ASSERT(gl.GetVersion().IsDesktop()")
-              set(_assert_end "gl.IsGLExtensionSupported(\"GL_EXT_color_buffer_float\"));")
               string(FIND "${_dawn_gl_source}" "${_assert_start}" _as)
-              string(FIND "${_dawn_gl_source}" "${_assert_end}" _ae)
-              if (_as EQUAL -1 OR _ae EQUAL -1)
-                  message(FATAL_ERROR "Dawn: não encontrou os limites da asserção GLES.")
+
+              if (_as EQUAL -1)
+                  message(FATAL_ERROR "Dawn: início da asserção GLES não encontrado.")
+              else ()
+                  string(SUBSTRING "${_dawn_gl_source}" ${_as} -1 _assert_tail)
+                  string(FIND "${_assert_tail}" "));" _assert_close)
+
+                  if (_assert_close EQUAL -1)
+                      message(FATAL_ERROR "Dawn: fechamento da asserção GLES não encontrado.")
+                  else ()
+                      math(EXPR _ae "${_as} + ${_assert_close} + 3")
+                      string(SUBSTRING "${_dawn_gl_source}" 0 ${_as} _prefix)
+                      string(SUBSTRING "${_dawn_gl_source}" ${_ae} -1 _suffix)
+                      set(_dawn_gl_source "${_prefix}${_suffix}")
+                  endif ()
               endif ()
-              string(LENGTH "${_assert_end}" _ael)
-              math(EXPR _ae "${_ae} + ${_ael}")
-              string(SUBSTRING "${_dawn_gl_source}" 0 ${_as} _prefix)
-              string(SUBSTRING "${_dawn_gl_source}" ${_ae} -1 _suffix)
-              set(_dawn_gl_source "${_prefix}${_suffix}")
 
               set(_float_start "bool isFloat32Renderable = true;")
               string(FIND "${_dawn_gl_source}" "${_float_start}" _fs)
@@ -121,17 +127,6 @@ jobs:
           p.write_text(s.replace(needle, replacement, 1))
           print("Dawn ARM32: Vulkan desativado e fallback GLES preparado.")
           PYCODE
-      - name: Fix Aurora ARM32 size narrowing
-        run: |
-          python3 - <<'PYCODE'
-          from pathlib import Path
-          p = Path("extern/aurora/lib/gfx/texture_replacement.cpp")
-          s = p.read_text()
-          s = s.replace("ByteBuffer data{size};", "ByteBuffer data{static_cast<size_t>(size)};")
-          s = s.replace("ByteBuffer blob{n};", "ByteBuffer blob{static_cast<size_t>(n)};")
-          p.write_text(s)
-          PYCODE
-
       - name: Install dependencies
         run: |
           sudo apt-get update
