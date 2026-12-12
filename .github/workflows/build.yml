@@ -107,7 +107,7 @@ jobs:
               string(SUBSTRING "${_dawn_gl_source}" 0 ${_fs} _prefix)
               math(EXPR _after_float "${_fs} + ${_fl}")
               string(SUBSTRING "${_dawn_gl_source}" ${_after_float} -1 _suffix)
-              set(_dawn_gl_source "${_prefix}bool isFloat32Renderable = gl.GetVersion().IsDesktop() || gl.IsAtLeastGLES(3, 2) || gl.IsGLExtensionSupported(\"GL_EXT_color_buffer_float\");${_suffix}")
+              set(_dawn_gl_source "${_prefix}bool isFloat32Renderable = gl.GetVersion().IsDesktop() || gl.IsAtLeastGLES(3, 2) || gl.IsGLExtensionSupported(\\"GL_EXT_color_buffer_float\\");${_suffix}")
 
               string(FIND "${_dawn_gl_source}" "GL_EXT_color_buffer_float is required for OpenGL ES 3.1" _error_pos)
               string(FIND "${_dawn_gl_source}" "DAWN_ASSERT(gl.GetVersion().IsDesktop()" _assert_pos)
