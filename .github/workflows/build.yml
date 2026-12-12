@@ -66,20 +66,42 @@ jobs:
               endforeach ()
               message(STATUS "DAWN_SOURCE_DIAGNOSTIC_END")
 
-              set(_old_check [=[DAWN_INVALID_IF(!mFunctions.IsAtLeastGLES(3, 2) &&
-                                !mFunctions.IsGLExtensionSupported("GL_EXT_color_buffer_float"),
-                            "GL_EXT_color_buffer_float is required for OpenGL ES 3.1.");]=])
-              string(REPLACE "${_old_check}" "" _dawn_gl_source "${_dawn_gl_source}")
+              set(_check_start "DAWN_INVALID_IF(!mFunctions.IsAtLeastGLES(3, 2)")
+              set(_check_end [=[GL_EXT_color_buffer_float is required for OpenGL ES 3.1.");]=])
+              string(FIND "${_dawn_gl_source}" "${_check_start}" _cs)
+              string(FIND "${_dawn_gl_source}" "${_check_end}" _ce)
+              if (_cs EQUAL -1 OR _ce EQUAL -1)
+                  message(FATAL_ERROR "Dawn: não encontrou os limites da verificação GLES.")
+              endif ()
+              string(LENGTH "${_check_end}" _cel)
+              math(EXPR _ce "${_ce} + ${_cel}")
+              string(SUBSTRING "${_dawn_gl_source}" 0 ${_cs} _prefix)
+              string(SUBSTRING "${_dawn_gl_source}" ${_ce} -1 _suffix)
+              set(_dawn_gl_source "${_prefix}${_suffix}")
 
-              set(_old_assert [=[DAWN_ASSERT(gl.GetVersion().IsDesktop() || gl.IsAtLeastGLES(3, 2) ||
-                gl.IsGLExtensionSupported("GL_EXT_color_buffer_float"));]=])
-              string(REPLACE "${_old_assert}" "" _dawn_gl_source "${_dawn_gl_source}")
+              set(_assert_start "DAWN_ASSERT(gl.GetVersion().IsDesktop()")
+              set(_assert_end "gl.IsGLExtensionSupported(\"GL_EXT_color_buffer_float\"));")
+              string(FIND "${_dawn_gl_source}" "${_assert_start}" _as)
+              string(FIND "${_dawn_gl_source}" "${_assert_end}" _ae)
+              if (_as EQUAL -1 OR _ae EQUAL -1)
+                  message(FATAL_ERROR "Dawn: não encontrou os limites da asserção GLES.")
+              endif ()
+              string(LENGTH "${_assert_end}" _ael)
+              math(EXPR _ae "${_ae} + ${_ael}")
+              string(SUBSTRING "${_dawn_gl_source}" 0 ${_as} _prefix)
+              string(SUBSTRING "${_dawn_gl_source}" ${_ae} -1 _suffix)
+              set(_dawn_gl_source "${_prefix}${_suffix}")
 
-              string(REPLACE
-                  "bool isFloat32Renderable = true;"
-                  "bool isFloat32Renderable = gl.GetVersion().IsDesktop() || gl.IsAtLeastGLES(3, 2) || gl.IsGLExtensionSupported(\"GL_EXT_color_buffer_float\");"
-                  _dawn_gl_source
-                  "${_dawn_gl_source}")
+              set(_float_start "bool isFloat32Renderable = true;")
+              string(FIND "${_dawn_gl_source}" "${_float_start}" _fs)
+              if (_fs EQUAL -1)
+                  message(FATAL_ERROR "Dawn: não encontrou isFloat32Renderable.")
+              endif ()
+              string(LENGTH "${_float_start}" _fl)
+              string(SUBSTRING "${_dawn_gl_source}" 0 ${_fs} _prefix)
+              math(EXPR _after_float "${_fs} + ${_fl}")
+              string(SUBSTRING "${_dawn_gl_source}" ${_after_float} -1 _suffix)
+              set(_dawn_gl_source "${_prefix}bool isFloat32Renderable = gl.GetVersion().IsDesktop() || gl.IsAtLeastGLES(3, 2) || gl.IsGLExtensionSupported(\"GL_EXT_color_buffer_float\");${_suffix}")
 
               string(FIND "${_dawn_gl_source}" "GL_EXT_color_buffer_float is required for OpenGL ES 3.1" _error_pos)
               string(FIND "${_dawn_gl_source}" "DAWN_ASSERT(gl.GetVersion().IsDesktop()" _assert_pos)
